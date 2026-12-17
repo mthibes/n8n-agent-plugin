@@ -1,0 +1,24 @@
+{
+  "name": "n8n-cumplimiento",
+  "version": "0.1.0",
+  "description": "Automatiza procesos en n8n con contrato, pruebas por criterio de aceptación y evaluación de cumplimiento (gates + puntaje), sin activar workflows. Incluye /n8n-build, /n8n-revision y el subagente n8n-architect.",
+  "author": {
+    "name": "RMR Consultores"
+  },
+  "keywords": ["n8n", "automatizacion", "cumplimiento"],
+  "userConfig": {
+    "n8n_mcp_url": {
+      "type": "string",
+      "title": "URL del MCP de n8n",
+      "description": "URL del servidor MCP de tu instancia n8n (en n8n: Settings > MCP). Ejemplo: https://n8n.tu-empresa.com/mcp-server/http",
+      "required": true
+    },
+    "n8n_mcp_token": {
+      "type": "string",
+      "title": "Token de acceso MCP de n8n",
+      "description": "Token de acceso MCP generado en tu instancia n8n. Se guarda en el almacén de credenciales de Claude Code, no en archivos.",
+      "required": true,
+      "sensitive": true
+    }
+  }
+}

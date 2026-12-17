@@ -1,0 +1,14 @@
+{
+  "name": "rmr",
+  "description": "Plugins internos de RMR Consultores para Claude Code.",
+  "owner": {
+    "name": "RMR Consultores"
+  },
+  "plugins": [
+    {
+      "name": "n8n-cumplimiento",
+      "source": "./plugins/n8n-cumplimiento",
+      "description": "Automatiza procesos en n8n con contrato, pruebas y evaluación de cumplimiento, sin activar workflows."
+    }
+  ]
+}
