@@ -46,8 +46,9 @@ Cada enunciado crea una carpeta `specs/AAAA-MM-DD-<tema>/` en el proyecto donde 
 
 ### Seguridad
 
-- El subagente solo puede usar las herramientas de n8n de este plugin, y tiene bloqueadas las de publicar, despublicar, archivar y restaurar. Si tenés otro conector de n8n (por ejemplo el de claude.ai), el subagente no lo ve.
-- Si el servidor n8n del plugin no está conectado, el subagente avisa y no construye nada.
+- Un hook del plugin rechaza cualquier llamada del subagente `n8n-architect` a `publish_workflow`, `unpublish_workflow`, `archive_workflow` o `restore_workflow_version`, venga del conector que venga (el del plugin o uno de claude.ai). Fuera del subagente, esas herramientas siguen sujetas a los permisos normales de la sesión.
+- El subagente usa la conexión a n8n que haya en la sesión. Si tenés el conector n8n de claude.ai apuntando a la misma instancia, Claude Code deja uno solo de los dos; cualquiera sirve.
+- Si no hay ninguna conexión a n8n, el subagente avisa y no construye nada.
 
 ### Desarrollo
 

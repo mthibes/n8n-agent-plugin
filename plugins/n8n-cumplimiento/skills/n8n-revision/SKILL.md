@@ -5,7 +5,7 @@ description: Revisión de cumplimiento post-despliegue de un workflow n8n (secci
 
 # /n8n-revision
 
-Aplica la sección 5 de `${CLAUDE_PLUGIN_ROOT}/compliance/estandar-cumplimiento.md` a un workflow activo. Solo lees y reportas: no cambias nada en n8n. Usa las herramientas del MCP de n8n del plugin (`mcp__plugin_n8n-cumplimiento_n8n__*`).
+Aplica la sección 5 de `${CLAUDE_PLUGIN_ROOT}/compliance/estandar-cumplimiento.md` a un workflow activo. Solo lees y reportas: no cambias nada en n8n. Usa las herramientas del MCP de n8n de la sesión: las del plugin (`mcp__plugin_n8n-cumplimiento_n8n__*`) o las de un conector n8n de claude.ai.
 
 ## Pasos
 

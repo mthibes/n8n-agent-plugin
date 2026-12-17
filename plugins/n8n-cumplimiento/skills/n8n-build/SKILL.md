@@ -28,7 +28,7 @@ Orquestas el subagente `n8n-architect`. Él redacta los contratos, construye, pr
 
 4. **Comprobar antes de mostrar.** No te bases solo en lo que reporta el subagente. Para cada workflow:
    - Vuelve a correr `node "${CLAUDE_PLUGIN_ROOT}/compliance/evaluar.mjs" evaluar <contract> <workflow.json> <evidence>` sobre los archivos de la carpeta `specs/...`. El veredicto y el puntaje tienen que coincidir con el último `report.v<N>.yaml`.
-   - Confirma con `get_workflow_details` del MCP de n8n del plugin (`mcp__plugin_n8n-cumplimiento_n8n__*`) que el workflow existe, que está **inactivo** y que su `versionId` es el que figura en el reporte.
+   - Confirma con `get_workflow_details` del MCP de n8n (el del plugin o un conector n8n de claude.ai, el que esté en la sesión) que el workflow existe, que está **inactivo** y que su `versionId` es el que figura en el reporte.
    - Confirma con `get_data_table_rows` que la Data Table `cumplimiento-workflows` tiene la fila de esa versión.
    - Si algo no coincide, díselo al usuario tal cual. No lo corrijas a mano.
 
@@ -43,4 +43,4 @@ Orquestas el subagente `n8n-architect`. Él redacta los contratos, construye, pr
 ## Límites
 
 - No actives, publiques ni archives workflows desde este skill. Activar es un pedido aparte que el usuario tiene que confirmar explícitamente.
-- Si el MCP de n8n del plugin no responde o no está configurado, díselo al usuario (se configura al activar el plugin: URL del MCP y token de la instancia) y no intentes crear workflows por otra vía, tampoco con otro conector de n8n.
+- Si no hay ninguna conexión a n8n en la sesión (ni el servidor del plugin ni un conector n8n de claude.ai), díselo al usuario: el servidor del plugin se configura con `/plugin configure n8n-cumplimiento@rmr` (URL del MCP y token de la instancia). No intentes crear workflows por otra vía.
