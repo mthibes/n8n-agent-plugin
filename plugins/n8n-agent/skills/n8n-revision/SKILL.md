@@ -5,7 +5,7 @@ description: Revisión de cumplimiento post-despliegue de un workflow n8n (secci
 
 # /n8n-revision
 
-Aplica la sección 5 de `${CLAUDE_PLUGIN_ROOT}/compliance/estandar-cumplimiento.md` a un workflow activo. Solo lees y reportas: no cambias nada en n8n. Usa las herramientas del MCP de n8n de la sesión: las del plugin (`mcp__plugin_n8n-cumplimiento_n8n__*`) o las de un conector n8n de claude.ai.
+Aplica la sección 5 de `${CLAUDE_PLUGIN_ROOT}/compliance/estandar-cumplimiento.md` a un workflow activo. Solo lees y reportas: no cambias nada en n8n. Usa las herramientas del MCP de n8n de la sesión: las del plugin (`mcp__plugin_n8n-agent_n8n__*`) o las de un conector n8n de claude.ai.
 
 ## Pasos
 
@@ -44,9 +44,9 @@ Aplica la sección 5 de `${CLAUDE_PLUGIN_ROOT}/compliance/estandar-cumplimiento.
 
 7. **Si baja del umbral** (tasa < 98 % o un efecto de negocio sin verificar), di que **se reabre el contrato**:
    - Propón los criterios de aceptación nuevos o corregidos que cubrirían los errores encontrados.
-   - Ofrece correr `/n8n-cumplimiento:n8n-build specs/<carpeta>` para iterar.
+   - Ofrece correr `/n8n-agent:n8n-build specs/<carpeta>` para iterar.
    - No edites el contrato sin el visto bueno del usuario.
 
 ## Programarla
 
-Si el usuario pide que la revisión se haga sola, usa las herramientas de tareas programadas (`create_scheduled_task`) para correr `/n8n-cumplimiento:n8n-revision <ID> 7` y `/n8n-cumplimiento:n8n-revision <ID> 30` a los 7 y 30 días de la fecha de activación que él indique.
+Si el usuario pide que la revisión se haga sola, usa las herramientas de tareas programadas (`create_scheduled_task`) para correr `/n8n-agent:n8n-revision <ID> 7` y `/n8n-agent:n8n-revision <ID> 30` a los 7 y 30 días de la fecha de activación que él indique.

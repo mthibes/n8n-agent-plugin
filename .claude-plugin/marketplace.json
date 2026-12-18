@@ -6,9 +6,12 @@
   },
   "plugins": [
     {
-      "name": "n8n-cumplimiento",
-      "source": "./plugins/n8n-cumplimiento",
+      "name": "n8n-agent",
+      "source": "./plugins/n8n-agent",
       "description": "Automatiza procesos en n8n con contrato, pruebas y evaluación de cumplimiento, sin activar workflows."
     }
-  ]
+  ],
+  "renames": {
+    "n8n-cumplimiento": "n8n-agent"
+  }
 }

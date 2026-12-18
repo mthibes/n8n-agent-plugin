@@ -1,7 +1,7 @@
 {
-  "name": "n8n-cumplimiento",
-  "version": "0.2.0",
-  "description": "Automatiza procesos en n8n con contrato, pruebas por criterio de aceptación y evaluación de cumplimiento (gates + puntaje), sin activar workflows. Incluye /n8n-build, /n8n-revision y el subagente n8n-architect.",
+  "name": "n8n-agent",
+  "version": "0.4.0",
+  "description": "Automatiza procesos en n8n con contrato, pruebas por criterio de aceptación y evaluación de cumplimiento (gates + puntaje), sin activar workflows. Incluye el agente planner, /n8n-plan (entrevista y plan aprobado), /n8n-build, /n8n-revision y el subagente architect.",
   "author": {
     "name": "RMR Consultores"
   },
