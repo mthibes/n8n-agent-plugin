@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Aplica compliance/estandar-cumplimiento.md de forma determinista.
+// Aplica ../estandar-cumplimiento.md de forma determinista.
 //
-//   node compliance/evaluar.mjs contrato <contract.json>
-//   node compliance/evaluar.mjs evaluar <contract.json> <workflow.json> <evidencia.json> [--out <report.yaml>]
+//   node skills/n8n-compliance/scripts/evaluar.mjs contrato <contract.json>
+//   node skills/n8n-compliance/scripts/evaluar.mjs evaluar <contract.json> <workflow.json> <evidencia.json> [--out <report.yaml>]
 //
 // `contrato`: valida el contrato y lo imprime en YAML. Sale con 1 si no cumple el formato.
 // `evaluar`: calcula gates, capas, puntaje y veredicto. Escribe el reporte YAML en --out y
@@ -367,7 +367,7 @@ function main(argv) {
     process.stdout.write(JSON.stringify({ report, data_table_row }, null, 2) + '\n');
     return;
   }
-  console.error('Uso:\n  node compliance/evaluar.mjs contrato <contract.json>\n  node compliance/evaluar.mjs evaluar <contract.json> <workflow.json> <evidencia.json> [--out <report.yaml>]');
+  console.error('Uso:\n  node skills/n8n-compliance/scripts/evaluar.mjs contrato <contract.json>\n  node skills/n8n-compliance/scripts/evaluar.mjs evaluar <contract.json> <workflow.json> <evidencia.json> [--out <report.yaml>]');
   process.exit(2);
 }
 

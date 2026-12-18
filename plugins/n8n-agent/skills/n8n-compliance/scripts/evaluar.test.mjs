@@ -1,4 +1,4 @@
-// node --test compliance/
+// node --test skills/n8n-compliance/scripts/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateContract, evaluate } from './evaluar.mjs';

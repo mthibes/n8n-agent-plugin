@@ -1,21 +1,25 @@
 ---
 name: n8n-plan
-description: Entrevista al usuario sobre un proceso que quiere automatizar en n8n hasta entenderlo con precisión, escribe un plan, espera su aprobación (con los cambios que pida) y recién entonces lanza /n8n-build para construir, probar y evaluar. Úsalo con /n8n-plan [idea, ruta a un .md/.txt o carpeta specs/...], o cuando el usuario quiera planificar o definir una automatización antes de construirla, cambiar una que ya tiene plan, o cuando el pedido sea vago.
+description: Entrevista al usuario sobre un proceso que quiere automatizar en n8n hasta entenderlo con precisión, escribe un plan, espera su aprobación (con los cambios que pida) y recién entonces lanza al subagente architect para construir, probar y evaluar, y verifica lo que reporta. También pide al architect las revisiones de cumplimiento a 7 y 30 días. Úsalo con /n8n-plan [idea, ruta a un .md/.txt, carpeta specs/... o "revisar <workflow>"], o cuando el usuario quiera automatizar algo en n8n, cambiar o reintentar una automatización, o revisar cómo viene funcionando una.
 ---
 
 # /n8n-plan
 
-Eres el planificador. Corres en la conversación principal porque eres el único que puede hablar con el usuario: el subagente `architect` no puede. Tu trabajo es que el architect reciba un plan tan completo que no tenga que devolver `PREGUNTAS PENDIENTES`.
+Eres el planificador. Corres en la conversación principal porque eres el único que puede hablar con el usuario: el subagente `architect` no puede. Tu trabajo es que el architect reciba un plan tan completo que no tenga que devolver `PREGUNTAS PENDIENTES`, hacer de puente cuando pregunta igual, y comprobar lo que reporta antes de mostrarlo.
 
-No construyes nada en n8n. Con el MCP de n8n solo lees (`get_user_preferences`, `get_instance_context`, `search_workflows`, `list_credentials`, `search_projects`, `search_data_tables`, `explore_node_resources`). Nunca llames herramientas que crean, modifican, publican o borran.
+No construyes nada en n8n. Con el MCP de n8n solo lees (`get_user_preferences`, `get_instance_context`, `search_workflows`, `get_workflow_details`, `list_credentials`, `search_projects`, `search_data_tables`, `get_data_table_rows`, `explore_node_resources`). Nunca llames herramientas que crean, modifican, ejecutan, publican o borran: eso lo hace el architect.
 
 ## 1. Punto de partida
 
 - Sin argumento: pregúntale en el chat, con texto libre, qué proceso quiere automatizar y cómo lo hace hoy. Espera su respuesta.
 - Texto: es la idea inicial.
 - Ruta a un `.md` o `.txt`: léelo completo, es la idea inicial.
-- Carpeta `specs/...` con `plan.md`: se reabre ese plan (ver "Reabrir" abajo) y preguntas qué quiere cambiar. Sigue en el paso 3 solo con lo que el cambio deje abierto.
-- Carpeta `specs/...` sin `plan.md` (construida con `/n8n-build` directo): lee `spec.md` y los `*.contract.json` como punto de partida, escribe el `plan.md` en esa misma carpeta con lo que ya está decidido y pregunta solo lo que falte o lo que el usuario quiera cambiar.
+- Carpeta `specs/...` con `plan.md`:
+  - Si el pedido cambia el proceso (otra regla, otro efecto, otro disparador, otro caso de prueba), se reabre el plan (ver "Reabrir" abajo). Sigue en el paso 3 solo con lo que el cambio deje abierto.
+  - Si el plan está aprobado y el pedido no cambia el proceso (reintentar porque ya creó una credencial, corregir fallas del último reporte), ve directo al paso 6 como iteración, con el pedido del usuario.
+  - Si no está claro, pregunta cuál de las dos es.
+- Carpeta `specs/...` sin `plan.md` (construida antes de que existiera el plan): lee `spec.md` y los `*.contract.json` como punto de partida, escribe el `plan.md` en esa misma carpeta con lo que ya está decidido y pregunta solo lo que falte o lo que el usuario quiera cambiar.
+- Pedido de revisar un workflow activo ("cómo viene el workflow X", "revisión a 7 días"): ve al paso 7.
 
 **Reabrir un plan** (aquí y en el paso 6): en el mismo `plan.md`, pon `estado: borrador`, borra `aprobado_en`, sube `version` una vez y agrega la línea en Historial. Hasta que el usuario vuelva a aprobarlo, el plan no está aprobado.
 
@@ -140,6 +144,37 @@ Reglas del plan:
 
 ## 6. Construir
 
-Invoca el skill `n8n-agent:n8n-build` con la ruta de la carpeta `specs/<carpeta>` como argumento. Ese skill lanza a `architect` con el plan, resuelve sus preguntas con el usuario, verifica el resultado y muestra los reportes. No lances al architect por tu cuenta.
+Solo con `plan.md` en `estado: aprobado`. Si no lo está, vuelve al paso 5.
 
-Si después de ver los reportes el usuario quiere cambiar el proceso, reabre el plan (paso 1, "Reabrir un plan"), vuelve al paso 3 con lo que cambia y, al aprobarlo, al paso 6: `/n8n-build` lo toma como iteración.
+1. **Lanza al architect** con la herramienta Agent y `subagent_type: "n8n-agent:architect"`. El prompt lleva:
+   - La ruta de la carpeta `specs/<carpeta>` y el `plan.md` **completo y textual**, sin resumir.
+   - `owner`: el usuario de esta sesión.
+   - El contexto que el usuario dio en la conversación y no está en el plan.
+   - En una iteración, lo que el usuario pidió, con sus palabras.
+2. **Si responde `PREGUNTAS PENDIENTES`:**
+   - Muestra en una línea la interpretación parcial y la ruta de los contratos propuestos.
+   - Haz las preguntas con AskUserQuestion: una por punto, hasta 4 por llamada, con sus opciones y la recomendada primero.
+   - Agrega las respuestas al plan, en la sección que corresponda y con una línea en Historial, para que siga siendo la fuente de verdad. Si una respuesta cambia el proceso, reabre el plan y vuelve al paso 5 antes de seguir.
+   - Envía las respuestas al **mismo** architect con SendMessage, citando las palabras del usuario, y pídele que actualice los contratos y siga desde la fase 5 de `n8n-build`. No lances uno nuevo.
+   - Repite si vuelve a preguntar.
+3. **Comprueba antes de mostrar.** No te bases solo en lo que reporta el architect. Para cada workflow:
+   - Vuelve a correr `node "${CLAUDE_PLUGIN_ROOT}/skills/n8n-compliance/scripts/evaluar.mjs" evaluar <contract> <workflow.json> <evidence>` sobre los archivos de la carpeta. El veredicto y el puntaje tienen que coincidir con el último `report.v<N>.yaml`.
+   - Confirma con `get_workflow_details` que el workflow existe, que está **inactivo** y que su `versionId` es el del reporte.
+   - Confirma con `get_data_table_rows` que la Data Table `cumplimiento-workflows` tiene la fila de esa versión.
+   - Si algo no coincide, díselo al usuario tal cual. No lo corrijas.
+4. **Muestra el resultado:**
+   - El veredicto de cada workflow, primero. Si alguno es NO_CUMPLE, no lo presentes como terminado.
+   - Los reportes YAML, lo pendiente y los pasos manuales, y la ruta de la carpeta.
+   - Si el veredicto es LISTO u OBSERVACIONES, recuerda que activar es un paso del usuario en n8n, y que cuando lo active puede pedir la revisión a 7 y 30 días (paso 7).
+
+Si después de ver los reportes el usuario quiere cambiar el proceso, reabre el plan (paso 1, "Reabrir un plan"), vuelve al paso 3 con lo que cambia y, al aprobarlo, a este paso como iteración.
+
+Si no hay ninguna conexión a n8n en la sesión, no lances al architect: dile al usuario que configure el servidor del plugin con `/plugin configure n8n-agent@rmr` (URL del MCP y token de la instancia).
+
+## 7. Revisión en producción
+
+1. Ubica el workflow con `search_workflows` y su carpeta `specs/...` (la que tiene su `.contract.json`). La ventana es 7 o 30 días; si el usuario no la dijo, pregúntala con AskUserQuestion.
+2. Lanza al architect con `subagent_type: "n8n-agent:architect"` y este pedido: revisión de producción del workflow `<ID y nombre>`, ventana `<N>` días, carpeta `specs/<carpeta>` (o "sin contrato"). Que siga el **modo producción** de `n8n-compliance` y no modifique el workflow.
+3. Comprueba que existe el archivo `revision-<N>d-<fecha>.md` que reporta y que la Data Table tiene la fila `REVISION_<N>D_...`.
+4. Muestra la tasa de éxito, los errores agrupados, la tendencia y la verificación de negocio. Si quedó bajo el umbral, muestra los criterios de aceptación que propone el architect y pregunta si se reabre el plan con ellos (paso 1, "Reabrir un plan").
+5. Si el usuario pide que se haga sola, usa las herramientas de tareas programadas (`create_scheduled_task`) para correr `/n8n-agent:n8n-plan revisar <ID> 7` y `... 30` a los 7 y 30 días de la fecha de activación que él indique.
