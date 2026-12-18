@@ -62,6 +62,7 @@ Cómo preguntar:
 ## 4. Escribir el plan
 
 - Plan nuevo: crea `specs/AAAA-MM-DD-<slug>/plan.md` (fecha de hoy, slug corto del tema). Si esa carpeta ya existe, usa otro slug.
+- `specs/` va en la carpeta del proyecto, que es el directorio de trabajo de esta sesión: `<directorio de trabajo>/specs/`, con su ruta absoluta. Nunca en la carpeta del plugin, en una carpeta padre ni en una subcarpeta. Al architect le pasas esa ruta absoluta.
 - Plan reabierto o carpeta existente: escribe en el `plan.md` de esa misma carpeta.
 
 ```markdown
